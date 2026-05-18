@@ -44,11 +44,18 @@ export function initialSelectionProductsFromMatch(matchResult, itemCount) {
   });
 }
 
+/** AFIP CUIT is 11 digits; strip dashes/spaces and only keep numeric ones. */
+function normalizeCuit(raw) {
+  const digits = String(raw ?? "").replace(/\D/g, "");
+  return digits.length === 11 ? digits : "";
+}
+
 export function buildSaveStockPayload(invoice, selections, { idlocal }) {
   const idlocalNum = Number(idlocal);
   if (!Number.isFinite(idlocalNum)) {
     throw new Error("idlocal invalido");
   }
+  const cuitProveedor = normalizeCuit(invoice.emisor?.cuit);
   return {
     comprobante: {
       tipo: invoice.comprobante?.tipo || "A",
@@ -57,6 +64,7 @@ export function buildSaveStockPayload(invoice, selections, { idlocal }) {
       fecha: convertDate(invoice.comprobante?.fechaEmision),
       total: parseArgNumber(invoice.totales?.total),
       bonificacion: 0,
+      observaciones: "SCANEADA",
     },
     totales: {
       total: parseArgNumber(invoice.totales?.total),
@@ -64,6 +72,7 @@ export function buildSaveStockPayload(invoice, selections, { idlocal }) {
       iva21: parseArgNumber(invoice.totales?.iva21),
     },
     idproveedor: 0,
+    cuitProveedor,
     idlocal: idlocalNum,
     iddeposito: 1,
     items: (invoice.items || []).map((item, idx) => ({

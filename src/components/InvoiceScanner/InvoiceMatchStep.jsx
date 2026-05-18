@@ -249,7 +249,8 @@ const InvoiceMatchStep = ({
           leftIcon={<MdShoppingBasket />}
           onClick={handleConfirmStock}
           isLoading={loading}
-          isDisabled={!canConfirmStock}
+          loadingText="Registrando…"
+          isDisabled={!canConfirmStock || loading}
           title={
             !allProductsAssigned
               ? "Asigna un producto del catalogo a cada linea antes de confirmar"

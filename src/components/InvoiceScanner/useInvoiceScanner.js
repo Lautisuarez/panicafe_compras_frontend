@@ -207,6 +207,11 @@ export function useInvoiceScanner() {
   };
 
   const handleConfirmStock = async () => {
+    // Re-entrancy guard: avoid double-submission when the user clicks the button
+    // multiple times before the network response arrives (the cause of the
+    // 28/04 triple-registration of FCA 0000-00003597).
+    if (loading) return;
+
     const unmatched = selections.findIndex((s) => s == null);
     if (unmatched !== -1) {
       toast({
