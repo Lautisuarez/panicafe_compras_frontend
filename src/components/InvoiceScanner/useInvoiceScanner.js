@@ -1,7 +1,13 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { useToast } from "@chakra-ui/react";
 import { logout } from "../../protected/AuthService";
-import { parseInvoicePdf, matchInvoiceItems, saveStock, fetchInvoiceStockLocales } from "../../api/invoices";
+import {
+  parseInvoicePdf,
+  parseInvoicePdfAI,
+  matchInvoiceItems,
+  saveStock,
+  fetchInvoiceStockLocales,
+} from "../../api/invoices";
 import { EMPTY_ITEM } from "./constants";
 import {
   buildMatchPayloadItems,
@@ -16,7 +22,9 @@ export function useInvoiceScanner() {
   const [invoice, setInvoice] = useState(null);
   const [fileName, setFileName] = useState("");
   const [dragOver, setDragOver] = useState(false);
-  const [step, setStep] = useState("upload");
+  const [step, setStep] = useState("method");
+  // "arca" -> existing custom AFIP parser; "ai" -> Claude-powered parser
+  const [method, setMethod] = useState(null);
 
   const [matchData, setMatchData] = useState(null);
   const [selections, setSelections] = useState([]);
@@ -31,6 +39,20 @@ export function useInvoiceScanner() {
   const logoutHandler = () => {
     logout();
     setRedirect(true);
+  };
+
+  const selectMethod = (nextMethod) => {
+    if (nextMethod !== "arca" && nextMethod !== "ai") return;
+    setMethod(nextMethod);
+    setStep("upload");
+  };
+
+  const goBackToMethod = () => {
+    setInvoice(null);
+    setFileName("");
+    setMethod(null);
+    setStep("method");
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const updateField = (section, field, value) => {
@@ -74,6 +96,19 @@ export function useInvoiceScanner() {
         return;
       }
 
+      // Defensive: if the user landed on upload without choosing a method,
+      // bounce them back rather than guessing.
+      if (method !== "arca" && method !== "ai") {
+        toast({
+          title: "Selecciona un metodo",
+          description: "Elegi ARCA u Otras antes de subir la factura.",
+          status: "warning",
+          duration: 4000,
+        });
+        setStep("method");
+        return;
+      }
+
       setFileName(file.name);
       setLoading(true);
       setMatchData(null);
@@ -83,7 +118,10 @@ export function useInvoiceScanner() {
       setSelectedLocalId(null);
 
       try {
-        const data = await parseInvoicePdf(file);
+        const data =
+          method === "ai"
+            ? await parseInvoicePdfAI(file)
+            : await parseInvoicePdf(file);
         setInvoice(data);
         setStep("edit");
         toast({
@@ -106,7 +144,7 @@ export function useInvoiceScanner() {
         setLoading(false);
       }
     },
-    [toast]
+    [method, toast]
   );
 
   useEffect(() => {
@@ -263,7 +301,8 @@ export function useInvoiceScanner() {
   const resetScanner = () => {
     setInvoice(null);
     setFileName("");
-    setStep("upload");
+    setStep("method");
+    setMethod(null);
     setMatchData(null);
     setSelections([]);
     setSelectionProducts([]);
@@ -295,6 +334,7 @@ export function useInvoiceScanner() {
     setDragOver,
     step,
     setStep,
+    method,
     matchData,
     selections,
     selectionProducts,
@@ -306,6 +346,8 @@ export function useInvoiceScanner() {
     allProductsAssigned,
     canConfirmStock,
     logoutHandler,
+    selectMethod,
+    goBackToMethod,
     updateField,
     updateItem,
     addItem,
