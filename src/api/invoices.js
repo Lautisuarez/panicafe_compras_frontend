@@ -61,6 +61,30 @@ export const parseInvoicePdf = async (file) => {
 };
 
 /**
+ * Upload a PDF (of any format) and get parsed invoice data back via AI.
+ * Returns the same schema as `parseInvoicePdf`.
+ * POST /facturas/parse-ai  (multipart/form-data)
+ */
+export const parseInvoicePdfAI = async (file) => {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await fetch(`${configData.SERVER_URL}/facturas/parse-ai`, {
+    method: "POST",
+    headers: getAuthHeader(),
+    body: formData,
+  });
+
+  const data = await parseJsonSafe(response);
+  if (!response.ok) {
+    throw new Error(
+      data.mensaje || data.message || `Error ${response.status}`
+    );
+  }
+  return data;
+};
+
+/**
  * Send parsed invoice items to get product match suggestions.
  * POST /facturas/match
  */

@@ -3,6 +3,7 @@ import { Button, Container, HStack, Spacer } from "@chakra-ui/react";
 import { Navigate } from "react-router-dom";
 import HeaderModel from "../HeaderModel";
 import { useInvoiceScanner } from "./useInvoiceScanner";
+import InvoiceMethodStep from "./InvoiceMethodStep";
 import InvoiceUploadStep from "./InvoiceUploadStep";
 import InvoiceEditStep from "./InvoiceEditStep";
 import InvoiceMatchStep from "./InvoiceMatchStep";
@@ -20,6 +21,10 @@ const InvoiceScanner = () => {
         <Button onClick={s.logoutHandler}>Desconectarse</Button>
       </HStack>
 
+      {s.step === "method" && (
+        <InvoiceMethodStep onSelect={s.selectMethod} />
+      )}
+
       {s.step === "upload" && (
         <InvoiceUploadStep
           loading={s.loading}
@@ -30,6 +35,8 @@ const InvoiceScanner = () => {
           handleFileSelect={s.handleFileSelect}
           handleDrop={s.handleDrop}
           onPickFile={() => s.fileInputRef.current?.click()}
+          method={s.method}
+          onChangeMethod={s.goBackToMethod}
         />
       )}
 
@@ -61,7 +68,7 @@ const InvoiceScanner = () => {
           invoiceLocalesLoading={s.invoiceLocalesLoading}
           selectedLocalId={s.selectedLocalId}
           setSelectedLocalId={s.setSelectedLocalId}
-          setStep={s.setStep}
+          goBackToEdit={s.goBackToEdit}
           resetScanner={s.resetScanner}
           updateProductSelection={s.updateProductSelection}
           handleConfirmStock={s.handleConfirmStock}

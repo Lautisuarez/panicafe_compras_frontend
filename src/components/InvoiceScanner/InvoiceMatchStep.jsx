@@ -35,7 +35,7 @@ const InvoiceMatchStep = ({
   invoiceLocalesLoading,
   selectedLocalId,
   setSelectedLocalId,
-  setStep,
+  goBackToEdit,
   resetScanner,
   updateProductSelection,
   handleConfirmStock,
@@ -58,7 +58,7 @@ const InvoiceMatchStep = ({
       py={1}
     >
       <HStack gap={4} flexWrap="wrap" align="center">
-        <Button size="sm" variant="outline" onClick={() => setStep("edit")}>
+        <Button size="sm" variant="outline" onClick={goBackToEdit}>
           Volver a editar factura
         </Button>
         <Badge
