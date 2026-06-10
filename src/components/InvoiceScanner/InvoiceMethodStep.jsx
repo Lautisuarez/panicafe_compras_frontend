@@ -41,12 +41,12 @@ const InvoiceMethodStep = ({ onSelect }) => (
   <VStack align="stretch" gap={6}>
     <Box>
       <Heading as="h2" size="md" mb={1}>
-        Elegi el metodo de escaneo
+        Elegí el método de escaneo
       </Heading>
       <Text fontSize="sm" color="gray.600">
-        Si la factura tiene el formato oficial AFIP/ARCA usa el metodo
-        clasico. Para cualquier otro formato (proveedores con plantilla
-        propia, facturas no electronicas, etc.) usa el metodo con IA.
+        Si la factura tiene el formato oficial AFIP/ARCA usá el método
+        clásico. Para cualquier otro formato (proveedores con plantilla
+        propia, facturas no electrónicas, etc.) usá el método con IA.
       </Text>
     </Box>
 
@@ -54,13 +54,13 @@ const InvoiceMethodStep = ({ onSelect }) => (
       <MethodCard
         icon={MdReceiptLong}
         title="ARCA (AFIP)"
-        description="Facturas A, B o C con el formato oficial AFIP/ARCA. Lectura rapida y precisa con el parser tradicional."
+        description="Facturas A, B o C con el formato oficial AFIP/ARCA. Lectura rápida y precisa con el parser tradicional."
         onClick={() => onSelect("arca")}
       />
       <MethodCard
         icon={MdAutoAwesome}
         title="Otras (con IA)"
-        description="Cualquier otro formato de factura en PDF. Procesamos el documento con IA (Claude) para extraer los datos. Tarda unos segundos mas."
+        description="Cualquier otro formato de factura en PDF. Procesamos el documento con IA para extraer los datos. Tarda unos segundos más."
         onClick={() => onSelect("ai")}
       />
     </SimpleGrid>

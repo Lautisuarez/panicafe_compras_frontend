@@ -68,7 +68,7 @@ const InvoiceScanner = () => {
           invoiceLocalesLoading={s.invoiceLocalesLoading}
           selectedLocalId={s.selectedLocalId}
           setSelectedLocalId={s.setSelectedLocalId}
-          setStep={s.setStep}
+          goBackToEdit={s.goBackToEdit}
           resetScanner={s.resetScanner}
           updateProductSelection={s.updateProductSelection}
           handleConfirmStock={s.handleConfirmStock}

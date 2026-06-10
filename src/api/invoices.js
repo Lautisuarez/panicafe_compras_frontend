@@ -61,8 +61,8 @@ export const parseInvoicePdf = async (file) => {
 };
 
 /**
- * Upload a PDF (of any format) and get parsed invoice data back, using
- * Claude on the backend. Returns the same schema as `parseInvoicePdf`.
+ * Upload a PDF (of any format) and get parsed invoice data back via AI.
+ * Returns the same schema as `parseInvoicePdf`.
  * POST /facturas/parse-ai  (multipart/form-data)
  */
 export const parseInvoicePdfAI = async (file) => {

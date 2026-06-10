@@ -55,6 +55,8 @@ export function useInvoiceScanner() {
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
+  const goBackToEdit = () => setStep("edit");
+
   const updateField = (section, field, value) => {
     setInvoice((prev) => ({
       ...prev,
@@ -100,8 +102,8 @@ export function useInvoiceScanner() {
       // bounce them back rather than guessing.
       if (method !== "arca" && method !== "ai") {
         toast({
-          title: "Selecciona un metodo",
-          description: "Elegi ARCA u Otras antes de subir la factura.",
+          title: "Seleccioná un método",
+          description: "Elegí ARCA u Otras antes de subir la factura.",
           status: "warning",
           duration: 4000,
         });
@@ -333,7 +335,6 @@ export function useInvoiceScanner() {
     dragOver,
     setDragOver,
     step,
-    setStep,
     method,
     matchData,
     selections,
@@ -348,6 +349,7 @@ export function useInvoiceScanner() {
     logoutHandler,
     selectMethod,
     goBackToMethod,
+    goBackToEdit,
     updateField,
     updateItem,
     addItem,

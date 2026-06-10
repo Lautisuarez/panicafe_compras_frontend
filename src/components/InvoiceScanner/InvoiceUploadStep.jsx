@@ -43,10 +43,17 @@ const InvoiceUploadStep = ({
   method,
   onChangeMethod,
 }) => {
-  const cfg = METHOD_LABELS[method] || METHOD_LABELS.arca;
+  const cfg = METHOD_LABELS[method];
+  if (!cfg) return null;
+
   const handleDropZoneClick = () => {
     if (loading) return;
     onPickFile();
+  };
+
+  const handleDropGuarded = (e) => {
+    if (loading) { e.preventDefault(); return; }
+    handleDrop(e);
   };
 
   return (
@@ -54,7 +61,7 @@ const InvoiceUploadStep = ({
       <HStack>
         <Tag size="lg" colorScheme={cfg.color} borderRadius="full">
           <TagLeftIcon as={cfg.icon} />
-          <TagLabel>Metodo: {cfg.label}</TagLabel>
+          <TagLabel>Método: {cfg.label}</TagLabel>
         </Tag>
         <Spacer />
         {onChangeMethod && (
@@ -64,7 +71,7 @@ const InvoiceUploadStep = ({
             onClick={onChangeMethod}
             isDisabled={loading}
           >
-            Cambiar metodo
+            Cambiar método
           </Button>
         )}
       </HStack>
@@ -83,7 +90,7 @@ const InvoiceUploadStep = ({
           setDragOver(true);
         }}
         onDragLeave={() => setDragOver(false)}
-        onDrop={handleDrop}
+        onDrop={handleDropGuarded}
         onClick={handleDropZoneClick}
       >
         <input
