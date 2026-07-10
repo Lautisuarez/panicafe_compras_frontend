@@ -59,6 +59,9 @@ export function buildSaveStockPayload(invoice, selections, { idlocal }) {
   return {
     comprobante: {
       tipo: invoice.comprobante?.tipo || "A",
+      // Codigo AFIP del comprobante (01/06/11 Factura, 03/08/13 Nota de Credito,
+      // 02/07/12 Nota de Debito): es lo que distingue FC de NC/ND en el backend.
+      codigo: invoice.comprobante?.codigo || "",
       prefijo: invoice.comprobante?.puntoVenta || "00001",
       numero: invoice.comprobante?.numero || "00000000",
       fecha: convertDate(invoice.comprobante?.fechaEmision),
