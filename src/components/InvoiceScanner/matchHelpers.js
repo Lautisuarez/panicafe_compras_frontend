@@ -72,7 +72,13 @@ export function buildSaveStockPayload(invoice, selections, { idlocal }) {
     totales: {
       total: parseArgNumber(invoice.totales?.total),
       netoGravado: parseArgNumber(invoice.totales?.netoGravado),
+      // Todas las alicuotas: el backend arma un renglon de impuesto por cada una.
+      // Antes solo se enviaba iva21 y las demas alicuotas se perdian.
+      iva27: parseArgNumber(invoice.totales?.iva27),
       iva21: parseArgNumber(invoice.totales?.iva21),
+      iva105: parseArgNumber(invoice.totales?.iva105),
+      iva5: parseArgNumber(invoice.totales?.iva5),
+      iva25: parseArgNumber(invoice.totales?.iva25),
     },
     idproveedor: 0,
     cuitProveedor,
