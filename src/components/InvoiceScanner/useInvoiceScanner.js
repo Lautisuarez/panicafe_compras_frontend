@@ -14,6 +14,7 @@ import {
   initialSelectionsFromMatch,
   initialSelectionProductsFromMatch,
   buildSaveStockPayload,
+  normalizeCuit,
 } from "./matchHelpers";
 
 export function useInvoiceScanner() {
@@ -273,6 +274,19 @@ export function useInvoiceScanner() {
       return;
     }
 
+    // El proveedor se resuelve por el CUIT del emisor: sin un CUIT valido de
+    // 11 digitos la factura se guardaria con idproveedor = 0 (mal cargada).
+    if (!normalizeCuit(invoice?.emisor?.cuit)) {
+      toast({
+        title: "Falta el CUIT del proveedor",
+        description:
+          "Completa el CUIT del emisor (11 digitos) antes de confirmar el ingreso.",
+        status: "warning",
+        duration: 4000,
+      });
+      return;
+    }
+
     setLoading(true);
     try {
       const payload = buildSaveStockPayload(invoice, selections, {
@@ -325,7 +339,8 @@ export function useInvoiceScanner() {
     allProductsAssigned &&
     selectedLocalId != null &&
     Number.isFinite(Number(selectedLocalId)) &&
-    !invoiceLocalesLoading;
+    !invoiceLocalesLoading &&
+    !!normalizeCuit(invoice?.emisor?.cuit);
 
   return {
     redirect,

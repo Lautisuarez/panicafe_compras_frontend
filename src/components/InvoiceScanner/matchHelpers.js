@@ -45,7 +45,7 @@ export function initialSelectionProductsFromMatch(matchResult, itemCount) {
 }
 
 /** AFIP CUIT is 11 digits; strip dashes/spaces and only keep numeric ones. */
-function normalizeCuit(raw) {
+export function normalizeCuit(raw) {
   const digits = String(raw ?? "").replace(/\D/g, "");
   return digits.length === 11 ? digits : "";
 }
