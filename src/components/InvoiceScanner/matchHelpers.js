@@ -19,6 +19,30 @@ export function parseLineIva(item) {
   return 0;
 }
 
+/** Tolerancia de reconciliacion de linea: 1% del subtotal, minimo $1 (redondeos). */
+const RECONCILIACION_TOLERANCIA_PCT = 0.01;
+
+/**
+ * La factura siempre cumple: cantidad x precio unitario (neto de bonificacion) = subtotal.
+ * Si se ajusta la cantidad sin ajustar el precio (ej. "1,50 cajones" pasado a "360 unidades"
+ * dejando el precio por cajon), la cuenta deja de cerrar y el ingreso queda valorizado mal.
+ *
+ * @returns {null|{esperado: number, subtotal: number}} null si cierra; el desvio si no.
+ */
+export function lineReconciliation(item) {
+  const subtotal = parseArgNumber(item?.subtotal);
+  // Sin subtotal en la factura no hay contra que validar.
+  if (!(subtotal > 0)) return null;
+  const cantidad = parseArgNumber(item?.cantidad);
+  const precio = parseArgNumber(item?.precioUnitario);
+  const bonif = parseArgNumber(item?.bonificacion);
+  const factor = bonif > 0 ? 1 - bonif / 100 : 1;
+  const esperado = cantidad * precio * factor;
+  const tolerancia = Math.max(subtotal * RECONCILIACION_TOLERANCIA_PCT, 1);
+  if (Math.abs(esperado - subtotal) <= tolerancia) return null;
+  return { esperado, subtotal };
+}
+
 export function buildMatchPayloadItems(inv) {
   return (inv.items || []).map((it) => ({
     producto: it.producto,
@@ -89,6 +113,9 @@ export function buildSaveStockPayload(invoice, selections, { idlocal }) {
       cantidad: parseArgNumber(item.cantidad),
       precio: parseArgNumber(item.precioUnitario),
       iva: parseLineIva(item),
+      // Datos de la factura para que el backend revalide la reconciliacion de la linea.
+      subtotalFactura: parseArgNumber(item.subtotal),
+      bonificacion: parseArgNumber(item.bonificacion),
     })),
   };
 }

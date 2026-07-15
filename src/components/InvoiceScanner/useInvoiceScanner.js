@@ -15,6 +15,7 @@ import {
   initialSelectionProductsFromMatch,
   buildSaveStockPayload,
   normalizeCuit,
+  lineReconciliation,
 } from "./matchHelpers";
 
 export function useInvoiceScanner() {
@@ -283,6 +284,23 @@ export function useInvoiceScanner() {
           "Completa el CUIT del emisor (11 digitos) antes de confirmar el ingreso.",
         status: "warning",
         duration: 4000,
+      });
+      return;
+    }
+
+    // Cada linea tiene que cerrar contra el subtotal de la factura. Ataja el caso
+    // de ajustar la cantidad a la unidad del producto sin ajustar el precio.
+    const itemsInvoice = invoice?.items || [];
+    const idxDesvio = itemsInvoice.findIndex((it) => lineReconciliation(it) !== null);
+    if (idxDesvio !== -1) {
+      const { esperado, subtotal } = lineReconciliation(itemsInvoice[idxDesvio]);
+      toast({
+        title: `Item ${idxDesvio + 1}: la cantidad y el precio no cierran`,
+        description:
+          `Cantidad x precio da ${esperado.toFixed(2)} pero la factura dice ${subtotal.toFixed(2)}. ` +
+          "Revisa la cantidad y el precio unitario (ojo con las unidades: cajones, docenas, bultos).",
+        status: "warning",
+        duration: 9000,
       });
       return;
     }
