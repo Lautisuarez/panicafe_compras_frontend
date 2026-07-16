@@ -19,6 +19,30 @@ export function parseLineIva(item) {
   return 0;
 }
 
+/** Tolerancia de reconciliacion de linea: 1% del subtotal, minimo $1 (redondeos). */
+const RECONCILIACION_TOLERANCIA_PCT = 0.01;
+
+/**
+ * La factura siempre cumple: cantidad x precio unitario (neto de bonificacion) = subtotal.
+ * Si se ajusta la cantidad sin ajustar el precio (ej. "1,50 cajones" pasado a "360 unidades"
+ * dejando el precio por cajon), la cuenta deja de cerrar y el ingreso queda valorizado mal.
+ *
+ * @returns {null|{esperado: number, subtotal: number}} null si cierra; el desvio si no.
+ */
+export function lineReconciliation(item) {
+  const subtotal = parseArgNumber(item?.subtotal);
+  // Sin subtotal en la factura no hay contra que validar.
+  if (!(subtotal > 0)) return null;
+  const cantidad = parseArgNumber(item?.cantidad);
+  const precio = parseArgNumber(item?.precioUnitario);
+  const bonif = parseArgNumber(item?.bonificacion);
+  const factor = bonif > 0 ? 1 - bonif / 100 : 1;
+  const esperado = cantidad * precio * factor;
+  const tolerancia = Math.max(subtotal * RECONCILIACION_TOLERANCIA_PCT, 1);
+  if (Math.abs(esperado - subtotal) <= tolerancia) return null;
+  return { esperado, subtotal };
+}
+
 export function buildMatchPayloadItems(inv) {
   return (inv.items || []).map((it) => ({
     producto: it.producto,
@@ -45,7 +69,7 @@ export function initialSelectionProductsFromMatch(matchResult, itemCount) {
 }
 
 /** AFIP CUIT is 11 digits; strip dashes/spaces and only keep numeric ones. */
-function normalizeCuit(raw) {
+export function normalizeCuit(raw) {
   const digits = String(raw ?? "").replace(/\D/g, "");
   return digits.length === 11 ? digits : "";
 }
@@ -59,6 +83,9 @@ export function buildSaveStockPayload(invoice, selections, { idlocal }) {
   return {
     comprobante: {
       tipo: invoice.comprobante?.tipo || "A",
+      // Codigo AFIP del comprobante (01/06/11 Factura, 03/08/13 Nota de Credito,
+      // 02/07/12 Nota de Debito): es lo que distingue FC de NC/ND en el backend.
+      codigo: invoice.comprobante?.codigo || "",
       prefijo: invoice.comprobante?.puntoVenta || "00001",
       numero: invoice.comprobante?.numero || "00000000",
       fecha: convertDate(invoice.comprobante?.fechaEmision),
@@ -69,7 +96,13 @@ export function buildSaveStockPayload(invoice, selections, { idlocal }) {
     totales: {
       total: parseArgNumber(invoice.totales?.total),
       netoGravado: parseArgNumber(invoice.totales?.netoGravado),
+      // Todas las alicuotas: el backend arma un renglon de impuesto por cada una.
+      // Antes solo se enviaba iva21 y las demas alicuotas se perdian.
+      iva27: parseArgNumber(invoice.totales?.iva27),
       iva21: parseArgNumber(invoice.totales?.iva21),
+      iva105: parseArgNumber(invoice.totales?.iva105),
+      iva5: parseArgNumber(invoice.totales?.iva5),
+      iva25: parseArgNumber(invoice.totales?.iva25),
     },
     idproveedor: 0,
     cuitProveedor,
@@ -80,6 +113,9 @@ export function buildSaveStockPayload(invoice, selections, { idlocal }) {
       cantidad: parseArgNumber(item.cantidad),
       precio: parseArgNumber(item.precioUnitario),
       iva: parseLineIva(item),
+      // Datos de la factura para que el backend revalide la reconciliacion de la linea.
+      subtotalFactura: parseArgNumber(item.subtotal),
+      bonificacion: parseArgNumber(item.bonificacion),
     })),
   };
 }
