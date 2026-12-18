@@ -25,6 +25,7 @@ import {
   MenuItem,
   useToast,
   Box,
+  FormHelperText,
 } from "@chakra-ui/react";
 import PasswordInput from "./PasswordInput";
 import { FiPlus } from "react-icons/fi";
@@ -32,6 +33,11 @@ import { CheckCircleIcon, ChevronDownIcon } from "@chakra-ui/icons";
 import configData from "../config.json";
 import { getLocales } from "../api/users";
 import { ROLE_SELECT_OPTIONS } from "../utils/isAdminLabels";
+import {
+  TIPO_PRECIO_DEFAULT,
+  TIPO_PRECIO_SELECT_OPTIONS,
+  TIPO_PRECIO_WARNINGS,
+} from "../utils/tipoPrecio";
 
 const validateEmail = (email) => /\S+@\S+\.\S+/.test(email);
 
@@ -47,6 +53,7 @@ const AbmModal = (props) => {
   const [userCreated, setUserCreated] = React.useState(false);
   const [password, setPassword] = React.useState("");
   const [userRole, setUserRole] = React.useState(0);
+  const [tipoPrecio, setTipoPrecio] = React.useState(TIPO_PRECIO_DEFAULT);
   const [nombre, setNombre] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [loadingLocales, setLoadingLocales] = React.useState(false);
@@ -66,6 +73,7 @@ const AbmModal = (props) => {
     setUser("");
     setPassword("");
     setUserRole(0);
+    setTipoPrecio(TIPO_PRECIO_DEFAULT);
     setNombre("");
     setEmail("");
   };
@@ -123,6 +131,7 @@ const AbmModal = (props) => {
         body: JSON.stringify({
           id,
           isAdmin: userRole,
+          tipoPrecio: Number(tipoPrecio),
           usuario: user.trim().toLowerCase(),
           pass: password,
           nombre: nombre.trim(),
@@ -281,6 +290,26 @@ const AbmModal = (props) => {
                       </option>
                     ))}
                   </Select>
+                </FormControl>
+
+                <FormControl>
+                  <FormLabel>Tipo de precio</FormLabel>
+                  <Select
+                    value={String(tipoPrecio)}
+                    onChange={(e) => setTipoPrecio(Number(e.target.value))}
+                    bg="white"
+                  >
+                    {TIPO_PRECIO_SELECT_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </Select>
+                  {TIPO_PRECIO_WARNINGS[tipoPrecio] ? (
+                    <FormHelperText color="orange.600">{TIPO_PRECIO_WARNINGS[tipoPrecio]}</FormHelperText>
+                  ) : (
+                    <FormHelperText>Define qué lista de precios de MrComanda ve en el carrito.</FormHelperText>
+                  )}
                 </FormControl>
               </VStack>
             </ModalBody>

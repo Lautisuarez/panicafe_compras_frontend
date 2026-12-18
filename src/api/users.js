@@ -1,4 +1,5 @@
 import configData from "../config.json";
+import { normalizeTipoPrecio, TIPO_PRECIO_DEFAULT } from "../utils/tipoPrecio";
 
 const getHeader = () => {
     return new Headers({
@@ -26,6 +27,7 @@ const normalizeUserRow = (item) => {
             email: "",
             id: 0,
             isAdmin: 0,
+            tipoPrecio: TIPO_PRECIO_DEFAULT,
         };
     }
     if (typeof item !== "object") return null;
@@ -37,6 +39,7 @@ const normalizeUserRow = (item) => {
         email: strField(item, "email", "Email"),
         id: item.id ?? item.Id ?? 0,
         isAdmin: item.isAdmin ?? item.IsAdmin ?? 0,
+        tipoPrecio: normalizeTipoPrecio(item.tipoPrecio ?? item.TipoPrecio),
     };
 };
 
@@ -69,8 +72,8 @@ export const getLocales = async () => {
     }
 };
 
-export const updateUser = async ({ usuario, nombre, email, id, isAdmin, password }) => {
-    const body = { usuario, nombre, email, id, isAdmin };
+export const updateUser = async ({ usuario, nombre, email, id, isAdmin, tipoPrecio, password }) => {
+    const body = { usuario, nombre, email, id, isAdmin, tipoPrecio };
     if (password !== undefined && String(password).length > 0) {
         body.password = password;
     }
