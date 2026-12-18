@@ -2,6 +2,7 @@ import * as React from "react";
 import {
   Button,
   FormControl,
+  FormHelperText,
   FormLabel,
   Input,
   Modal,
@@ -25,6 +26,12 @@ import { ChevronDownIcon } from "@chakra-ui/icons";
 import PasswordInput from "./PasswordInput";
 import { updateUser } from "../api/users";
 import { roleLabelLong, ROLE_SELECT_OPTIONS } from "../utils/isAdminLabels";
+import {
+  normalizeTipoPrecio,
+  tipoPrecioLabel,
+  TIPO_PRECIO_SELECT_OPTIONS,
+  TIPO_PRECIO_WARNINGS,
+} from "../utils/tipoPrecio";
 
 const validateEmail = (email) => /\S+@\S+\.\S+/.test(email);
 
@@ -42,6 +49,7 @@ export default function AbmUserModal({
   const [email, setEmail] = React.useState("");
   const [branchId, setBranchId] = React.useState("");
   const [role, setRole] = React.useState("0");
+  const [tipoPrecio, setTipoPrecio] = React.useState("1");
   const [password, setPassword] = React.useState("");
   const [saving, setSaving] = React.useState(false);
 
@@ -52,6 +60,7 @@ export default function AbmUserModal({
     const id = user.id ?? "";
     setBranchId(id === "" ? "" : String(id));
     setRole(String(user.isAdmin ?? 0));
+    setTipoPrecio(String(normalizeTipoPrecio(user.tipoPrecio)));
     setPassword("");
     setIsEditing(startInEditMode);
   }, [user, isOpen, locales, startInEditMode]);
@@ -93,6 +102,7 @@ export default function AbmUserModal({
         email: email.trim(),
         id: Number(branchId),
         isAdmin: Number(role),
+        tipoPrecio: Number(tipoPrecio),
         password: password.trim() || undefined,
       });
       toast({ title: "Usuario actualizado", status: "success", duration: 3000, isClosable: true });
@@ -146,6 +156,17 @@ export default function AbmUserModal({
                 </Text>
                 <Text fontWeight="medium">{roleLabelLong(Number(role))}</Text>
               </div>
+              <div>
+                <Text fontSize="sm" color="gray.600">
+                  Tipo de precio
+                </Text>
+                <Text fontWeight="medium">{tipoPrecioLabel(tipoPrecio)}</Text>
+                {TIPO_PRECIO_WARNINGS[Number(tipoPrecio)] ? (
+                  <Text fontSize="sm" color="orange.600" mt={1}>
+                    {TIPO_PRECIO_WARNINGS[Number(tipoPrecio)]}
+                  </Text>
+                ) : null}
+              </div>
             </SimpleGrid>
           ) : (
             <VStack spacing={4} align="stretch">
@@ -197,6 +218,23 @@ export default function AbmUserModal({
                 </Select>
               </FormControl>
               <FormControl>
+                <FormLabel>Tipo de precio</FormLabel>
+                <Select value={tipoPrecio} onChange={(e) => setTipoPrecio(e.target.value)} bg="white">
+                  {TIPO_PRECIO_SELECT_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </Select>
+                {TIPO_PRECIO_WARNINGS[Number(tipoPrecio)] ? (
+                  <FormHelperText color="orange.600">
+                    {TIPO_PRECIO_WARNINGS[Number(tipoPrecio)]}
+                  </FormHelperText>
+                ) : (
+                  <FormHelperText>Define qué lista de precios de MrComanda ve en el carrito.</FormHelperText>
+                )}
+              </FormControl>
+              <FormControl>
                 <FormLabel>Nueva contraseña (opcional)</FormLabel>
                 <PasswordInput
                   placeholder="Dejar vacío para no cambiar"
@@ -230,6 +268,7 @@ export default function AbmUserModal({
                   const id = user.id ?? "";
                   setBranchId(id === "" ? "" : String(id));
                   setRole(String(user.isAdmin ?? 0));
+                  setTipoPrecio(String(normalizeTipoPrecio(user.tipoPrecio)));
                   setPassword("");
                 }}
               >

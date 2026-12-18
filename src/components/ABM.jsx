@@ -38,6 +38,7 @@ import { jwtDecode } from "jwt-decode";
 import { DeleteIcon, EditIcon, SearchIcon, ViewIcon } from "@chakra-ui/icons";
 import { getUsers, deleteUser, getLocales } from "../api/users";
 import { roleLabelLong, roleLabelShort } from "../utils/isAdminLabels";
+import { tipoPrecioLabel, TIPO_PRECIO_WARNINGS } from "../utils/tipoPrecio";
 
 const ABM = () => {
   const [token, setToken] = React.useState({});
@@ -143,6 +144,7 @@ const ABM = () => {
         row.email,
         sucursal,
         roleLabelShort(row.isAdmin),
+        tipoPrecioLabel(row.tipoPrecio),
       ].map((s) => String(s || "").toLowerCase());
       return chunks.some((c) => c.includes(q));
     });
@@ -220,13 +222,14 @@ const ABM = () => {
                   <Th>Email</Th>
                   <Th>Sucursal</Th>
                   <Th>Rol</Th>
+                  <Th>Precio</Th>
                   <Th textAlign="right">Acciones</Th>
                 </Tr>
               </Thead>
               <Tbody>
                 {sortedUsers.length === 0 ? (
                   <Tr>
-                    <Td colSpan={6}>
+                    <Td colSpan={7}>
                       <Text py={8} textAlign="center" color="gray.500">
                         No hay usuarios cargados.
                       </Text>
@@ -234,7 +237,7 @@ const ABM = () => {
                   </Tr>
                 ) : filteredUsers.length === 0 ? (
                   <Tr>
-                    <Td colSpan={6}>
+                    <Td colSpan={7}>
                       <Text py={8} textAlign="center" color="gray.500">
                         Ningún usuario coincide con la búsqueda.
                       </Text>
@@ -253,6 +256,22 @@ const ABM = () => {
                           <Tooltip label={roleLabelLong(row.isAdmin)} hasArrow placement="top">
                             <Text as="span" cursor="default">
                               {roleLabelShort(row.isAdmin)}
+                            </Text>
+                          </Tooltip>
+                        </Td>
+                        <Td>
+                          <Tooltip
+                            label={TIPO_PRECIO_WARNINGS[row.tipoPrecio]}
+                            isDisabled={!TIPO_PRECIO_WARNINGS[row.tipoPrecio]}
+                            hasArrow
+                            placement="top"
+                          >
+                            <Text
+                              as="span"
+                              cursor="default"
+                              color={TIPO_PRECIO_WARNINGS[row.tipoPrecio] ? "orange.600" : undefined}
+                            >
+                              {tipoPrecioLabel(row.tipoPrecio)}
                             </Text>
                           </Tooltip>
                         </Td>
