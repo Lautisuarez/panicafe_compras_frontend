@@ -31,6 +31,16 @@ import configData from "../config.json";
 import { jwtDecode } from "jwt-decode";
 import { productAllowsPedidoCompras } from "../utils/productOrder";
 
+/** El backend puede responder un string JSON suelto o un objeto con mensaje/message. */
+const serverMessage = (data, fallback) => {
+  if (typeof data === "string" && data.trim() !== "") return data.trim();
+  if (data && typeof data === "object") {
+    if (data.mensaje) return String(data.mensaje);
+    if (data.message) return String(data.message);
+  }
+  return fallback;
+};
+
 const ProdModal = (props) => {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [sent, handleSent] = React.useState(false);
@@ -131,10 +141,10 @@ const ProdModal = (props) => {
         return;
       }
 
-      const serverMsg =
-        data.mensaje ||
-        data.message ||
-        "No se pudo completar el pedido. Intente nuevamente.";
+      const serverMsg = serverMessage(
+        data,
+        "No se pudo completar el pedido. Intente nuevamente."
+      );
 
       if (status === 400) {
         setOrderErrorMessage(serverMsg);
